@@ -23,14 +23,11 @@ breaks out.
   measures, and two consistency signals — the share of the last 7 days with
   any visits at all, and the share of positive day-to-day moves that are
   up — plus week-level platform statistics (overall / established /
-  eligible drift and the upper tail of growth across the snapshot), which
-  is how the kind of week shows itself. The consistency signals were added
-  in a second pass after leave-one-snapshot-out validation showed they
-  lift the estimate (mean 0.570 → 0.579, snapshots at the 0.4 bar 8 → 9
-  of 12, no held-out snapshot worse); two other candidate features
-  (a projection-vs-distance-to-target ratio and a favorites×session
-  interaction) were tested the same way and rejected for lowering or
-  destabilising the estimate.
+  eligible drift and the upper tail, median and growing share of growth
+  across the snapshot), which is how the kind of week shows itself.
+  Leave-one-snapshot-out validation of this build — each practice
+  snapshot scored by an ensemble fitted on the other eleven — gives a
+  mean score of 0.606, with 9 of 12 snapshots at the 0.4 bar.
 - **Model**: a bagged gradient-boosted-tree ensemble (9 seeds × 250 depth-3
   trees) fitted offline on the kit's 12 public practice snapshots, whose
   outcomes are known. The fitted forest ships as `model.json` and is
@@ -54,10 +51,13 @@ asserts determinism by running one example twice and comparing the
 output bytes. Run it from the repository root with `python3 validate.py`
 (it finds the kit in `../kit`, or takes `--kit <dir>` /
 `$MAKEFUN_KIT_DIR`). Observed results: all 13 examples pass their bar —
-11 at a perfect score of 1.0, p04 at 0.8922 and p06 at 0.9084 against
+11 at a perfect score of 1.0, p04 at 0.8688 and p06 at 0.9202 against
 their 0.4 bars — and the repeated run is byte-identical. The scores were
 cross-checked against the kit's own node checker on the non-perfect
-cases and agree to the fourth decimal.
+cases and agree to the fourth decimal. `train_model.py` refits the
+ensemble on the practice snapshots (and reports the
+leave-one-snapshot-out estimate above) and rewrites `model.json`;
+rerunning it reproduces the shipped model byte for byte.
 
 ## Running
 
