@@ -44,6 +44,21 @@ On the 13 public examples the entry passes all of them under the kit's own
 checker (the 12 practice snapshots at their 0.4 bar, 11 of them with a
 perfect score of 1.0, and the brief's example at its bar of 1).
 
+## Validation
+
+`validate.py` is a self-check harness for the entry: it runs `main.py`
+over all 13 public examples from the kit, scores every answer with the
+kit's own scoring rule (the formula in the kit's RULES.txt, as its
+checker implements it — including the answer-validity rejections), and
+asserts determinism by running one example twice and comparing the
+output bytes. Run it from the repository root with `python3 validate.py`
+(it finds the kit in `../kit`, or takes `--kit <dir>` /
+`$MAKEFUN_KIT_DIR`). Observed results: all 13 examples pass their bar —
+11 at a perfect score of 1.0, p04 at 0.8922 and p06 at 0.9084 against
+their 0.4 bars — and the repeated run is byte-identical. The scores were
+cross-checked against the kit's own node checker on the non-perfect
+cases and agree to the fourth decimal.
+
 ## Running
 
 Python 3.13, no dependencies. The grader runs `main.py` once per test case
