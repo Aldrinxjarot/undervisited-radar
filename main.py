@@ -9,7 +9,8 @@ Method: a bagged gradient-boosted-tree model (9 seeds x 250 depth-3 trees,
 fitted offline on the 12 public practice snapshots, shipped as model.json)
 scores every eligible game with a breakout probability from its recent
 level, growth trend and curvature, favorites share and session length
-(staying power), age, and week-level platform statistics. The pick list
+(staying power), age, day-to-day consistency signals, and week-level
+platform statistics. The pick list
 length is then chosen to maximise the expected contest score under the
 implied distribution of the week's breakout count, which also yields the
 empty list when the week looks like one where nothing breaks out.
@@ -126,6 +127,15 @@ def game_features(g, wk):
     else:
         vol = 0.5
     s_c = clamp(s_all, -0.4, 0.45)
+    # Consistency signals: how regularly the game draws visits at all in
+    # the last week, and how often a positive day is followed by a bigger
+    # one. A game visited every day and rising on most of them is building
+    # an audience; one with the same mean from a single spike is not.
+    nz7 = sum(1 for x in dv[-7:] if x > 0) / 7.0
+    pairs = [(dv[i], dv[i + 1]) for i in range(n - 1) if dv[i] > 0 and dv[i + 1] > 0]
+    up_share = (
+        sum(1 for a, b in pairs if b > a) / len(pairs) if len(pairs) >= 3 else 0.5
+    )
     return [
         math.log1p(m3),
         math.log1p(m7l),
@@ -146,7 +156,7 @@ def game_features(g, wk):
         float(lead0),
         s_c * fav * 100.0,
         s_c * sess,
-    ] + list(wk)
+    ] + list(wk) + [nz7, up_share]
 
 
 def tree_value(node, x):

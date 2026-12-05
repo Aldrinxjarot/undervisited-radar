@@ -20,9 +20,17 @@ breaks out.
   7-day means), log-trend slope over the 14 days and its recent curvature,
   week-over-week growth, favorites share and average session length (the
   staying-power signals), release age, total visits, spike and volatility
-  measures — plus week-level platform statistics (overall / established /
-  eligible drift and the upper tail of growth across the snapshot), which is
-  how the kind of week shows itself.
+  measures, and two consistency signals — the share of the last 7 days with
+  any visits at all, and the share of positive day-to-day moves that are
+  up — plus week-level platform statistics (overall / established /
+  eligible drift and the upper tail of growth across the snapshot), which
+  is how the kind of week shows itself. The consistency signals were added
+  in a second pass after leave-one-snapshot-out validation showed they
+  lift the estimate (mean 0.570 → 0.579, snapshots at the 0.4 bar 8 → 9
+  of 12, no held-out snapshot worse); two other candidate features
+  (a projection-vs-distance-to-target ratio and a favorites×session
+  interaction) were tested the same way and rejected for lowering or
+  destabilising the estimate.
 - **Model**: a bagged gradient-boosted-tree ensemble (9 seeds × 250 depth-3
   trees) fitted offline on the kit's 12 public practice snapshots, whose
   outcomes are known. The fitted forest ships as `model.json` and is
